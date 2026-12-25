@@ -15,19 +15,24 @@ jobs:
       - name: Oyunu hazirla
         run: |
           npm init -y
-          C=@capacitor
-          npm i $C/core@7 $C/cli@7 $C/android@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npm i three@0.128.0 peerjs@1.5.4
           mkdir www
           cp index.html www/
-          N=node_modules
-          cp $N/three/build/three.min.js www/
-          cp $N/peerjs/dist/peerjs.min.js www/
-          R='s#src="https://[^"]*/'
-          R="$R"'(three|peerjs)\.min\.js"#'
-          R="$R"'src="\1.min.js"#'
-          sed -i -E "$R" www/index.html
-          J='{"appId":"com.oyun.hocaarkasi",'
-          J="$J"'"appName":"Hoca Arkasini Dondu",'
-          J="$J"'"webDir":"www"}'
-          echo "$J" > capacitor.config.json
+          cp node_modules/three/build/three.min.js www/
+          cp node_modules/peerjs/dist/peerjs.min.js www/
+          sed -i -E 's#src="https://[^"]*/(three|peerjs)\.min\.js"#src="\1.min.js"#' www/index.html
+          echo '{"appId":"com.oyun.hocaarkasi","appName":"Hoca Arkasini Dondu","webDir":"www"}' > capacitor.config.json
+      - name: APK derle
+        run: |
+          npx cap add android
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.VIBRATE"/><application#' $M
+          sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
+          cd android
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hoca-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
