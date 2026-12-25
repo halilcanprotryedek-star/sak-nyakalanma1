@@ -31,4 +31,3 @@ jobs:
           J="$J"'"appName":"Hoca Arkasini Dondu",'
           J="$J"'"webDir":"www"}'
           echo "$J" > capacitor.config.json
-      - n
